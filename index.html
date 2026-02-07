@@ -4,118 +4,126 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ecrinim</title>
-
 <style>
-body{
-  margin:0;
-  background:black;
-  color:white;
-  font-family:Arial, sans-serif;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  height:100vh;
-  overflow:hidden;
-}
-
-.heart{
-  font-size:64px;
-  margin-bottom:10px;
-}
-
-.text{
-  text-align:center;
-  margin-bottom:20px;
-}
-
-.buttons{
-  display:flex;
-  gap:15px;
-  position:relative;
-}
-
-button{
-  padding:10px 22px;
-  font-size:16px;
-  border:none;
-  border-radius:6px;
-  cursor:pointer;
-}
-
-#yes{
-  background:red;
-  color:white;
-}
-
-#no{
-  background:gray;
-  color:white;
-  position:relative;
-}
-
-.signature{
-  margin-top:20px;
-  font-size:14px;
-  color:#aaa;
-}
-
-#emojiText{
-  margin-top:40px;
-  white-space:pre;
-  font-size:18px;
-  line-height:1.2;
-  display:none;
-}
+  body{
+    margin:0; background:#000; color:#fff; overflow:hidden;
+    font-family: Arial, sans-serif;
+  }
+  .wrap{
+    position:absolute; top:40%; left:50%;
+    transform:translate(-50%,-50%); text-align:center;
+  }
+  button{
+    padding:10px 22px; border:none; border-radius:8px;
+    font-size:16px; cursor:pointer;
+  }
+  #yes{background:red; color:#fff;}
+  #no{background:#666; color:#fff; position:absolute;}
+  canvas{position:absolute; top:0; left:0;}
+  .credit{
+    position:fixed; bottom:14px; width:100%;
+    text-align:center; color:#777; font-size:12px;
+  }
 </style>
 </head>
-
 <body>
 
-<div class="heart">❤️</div>
-
-<div class="text">
-  Seni üzdüğüm için özür dilerim.<br>Barışalım mı?
-</div>
-
-<div class="buttons">
+<div class="wrap">
+  <div style="font-size:48px">❤️</div>
+  <p>Barışalım mı?</p>
   <button id="yes">EVET</button>
   <button id="no">HAYIR</button>
 </div>
 
-<div class="signature">Alaz Oflaz</div>
-
-<pre id="emojiText">
-😍😍😍😍😍   😍😍😍😍😍   😍       😍   😍😍😍😍😍
-😍           😍           😍       😍           😍
-😍😍😍😍😍   😍😍😍😍😍   😍       😍       😍😍😍
-        😍   😍           😍       😍           😍
-😍😍😍😍😍   😍           😍😍😍😍😍   😍😍😍😍😍
-
-😍😍😍😍😍   😍😍😍😍😍   😍       😍   😍😍😍😍😍   😍😍😍😍😍   😍       😍   😍😍😍😍😍
-😍           😍           😍       😍           😍   😍           😍       😍           😍
-😍😍😍😍😍   😍😍😍😍😍   😍       😍       😍😍😍   😍😍😍😍😍   😍       😍       😍😍😍
-        😍   😍           😍       😍           😍           😍   😍       😍           😍
-😍😍😍😍😍   😍           😍😍😍😍😍   😍😍😍😍😍   😍😍😍😍😍   😍😍😍😍😍   😍😍😍😍😍
-</pre>
+<canvas id="c"></canvas>
+<div class="credit">Yapımcı: Alaz Oflaz</div>
 
 <script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resize(); addEventListener("resize", resize);
+
+// HAYIR kaçsın
 const noBtn = document.getElementById("no");
-const yesBtn = document.getElementById("yes");
-const emojiText = document.getElementById("emojiText");
+noBtn.onmouseover = ()=>{
+  noBtn.style.left = Math.random()*80+"vw";
+  noBtn.style.top  = Math.random()*80+"vh";
+};
 
-noBtn.addEventListener("mouseenter", () => {
-  const x = Math.random() * (window.innerWidth - 100);
-  const y = Math.random() * (window.innerHeight - 100);
-  noBtn.style.position = "absolute";
-  noBtn.style.left = x + "px";
-  noBtn.style.top = y + "px";
-});
+// EMOJI PARÇACIK
+let particles=[];
+function spawnHearts(x,y){
+  for(let i=0;i<6;i++){
+    particles.push({
+      x, y,
+      vx:(Math.random()-0.5)*3,
+      vy:-Math.random()*3-1,
+      life:60
+    });
+  }
+}
+function drawHearts(){
+  ctx.font="18px Arial";
+  particles.forEach(p=>{
+    ctx.fillText("😍", p.x, p.y);
+    p.x+=p.vx; p.y+=p.vy; p.life--;
+  });
+  particles = particles.filter(p=>p.life>0);
+}
 
-yesBtn.addEventListener("click", () => {
-  emojiText.style.display = "block";
-});
+// YAZI ANİMASYONU
+let text = "SENİ SEVİYORUM\nECRİNİM";
+let chars=[];
+let started=false;
+
+function prepareText(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.font="bold 36px Arial";
+
+  const lines = text.split("\n");
+  chars=[];
+  lines.forEach((line,li)=>{
+    const y = canvas.height/2 + (li-0.5)*44;
+    let xStart = canvas.width/2 - ctx.measureText(line).width/2;
+    [...line].forEach(ch=>{
+      const w = ctx.measureText(ch).width;
+      chars.push({ch, x:xStart+w/2, y, done:false});
+      xStart += w;
+    });
+  });
+}
+
+let idx=0;
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawHearts();
+
+  if(started && idx < chars.length){
+    const c = chars[idx];
+    c.done=true;
+    spawnHearts(c.x, c.y);
+    idx+=1; // hız burası
+  }
+
+  ctx.fillStyle="#fff";
+  ctx.font="bold 36px Arial";
+  chars.forEach(c=>{
+    if(c.done) ctx.fillText(c.ch, c.x, c.y);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+document.getElementById("yes").onclick=()=>{
+  if(started) return;
+  started=true;
+  prepareText();
+};
+
+animate();
 </script>
-
 </body>
 </html>
