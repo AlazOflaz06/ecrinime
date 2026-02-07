@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seni Seviyorum</title>
+<title>Ecrin</title>
 
 <style>
 body {
   margin: 0;
-  height: 100vh;
   background: black;
-  color: white;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
   font-family: Arial, sans-serif;
+  color: white;
 }
 
 .card {
@@ -24,15 +24,15 @@ body {
 
 .heart {
   font-size: 80px;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .question {
-  font-size: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .buttons {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -54,24 +54,19 @@ button {
 #no {
   background: gray;
   color: white;
-  position: relative;
-  overflow: hidden;
-}
-
-#no span {
-  display: inline-block;
-  transition: transform 0.2s;
+  position: absolute;
+  left: 90px;
 }
 
 .credit {
-  font-size: 14px;
+  font-size: 13px;
   opacity: 0.7;
   margin-left: 10px;
 }
 
 .emoji {
   position: absolute;
-  font-size: 20px;
+  font-size: 18px;
 }
 </style>
 </head>
@@ -87,44 +82,54 @@ button {
 
   <div class="buttons">
     <button id="yes">EVET</button>
-    <button id="no"><span>HAYIR</span></button>
+    <button id="no">HAYIR</button>
     <div class="credit">Alaz Oflaz</div>
   </div>
 </div>
 
 <script>
-const noText = document.querySelector("#no span");
-const yesBtn = document.getElementById("yes");
+/* HAYIR BUTONU UÇUŞ */
+const noBtn = document.getElementById("no");
 
-noText.addEventListener("mouseover", () => {
-  const x = (Math.random() * 120) - 60;
-  const y = (Math.random() * 60) - 30;
-  noText.style.transform = `translate(${x}px, ${y}px)`;
-});
+noBtn.addEventListener("mouseover", kaç);
 
-yesBtn.addEventListener("click", () => {
-  const text = "Seni Seviyorum Ecrinim";
-  let index = 0;
+noBtn.addEventListener("click", kaç);
+
+function kaç() {
+  const x = Math.random() * (window.innerWidth - 100);
+  const y = Math.random() * (window.innerHeight - 50);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+/* EMOJİYLE HIZLI YAZI */
+const yes = document.getElementById("yes");
+
+yes.addEventListener("click", () => {
+  const text = "SENİ SEVİYORUM ECRİN";
+  let i = 0;
+  const startX = window.innerWidth / 2 - 160;
+  const startY = window.innerHeight / 2 + 120;
 
   const interval = setInterval(() => {
-    if (index >= text.length) {
+    if (i >= text.length) {
       clearInterval(interval);
       return;
     }
 
-    if (text[index] !== " ") {
-      const emoji = document.createElement("div");
-      emoji.className = "emoji";
-      emoji.textContent = "💖";
-      emoji.style.left = 50 + index * 12 + "px";
-      emoji.style.top = "60%";
-      document.body.appendChild(emoji);
+    if (text[i] !== " ") {
+      const e = document.createElement("div");
+      e.className = "emoji";
+      e.textContent = "💖";
+      e.style.left = startX + i * 14 + "px";
+      e.style.top = startY + "px";
+      document.body.appendChild(e);
     }
 
-    index++;
-  }, 150);
+    i++;
+  }, 40); // 🔥 HIZLI YAZMA
 });
 </script>
 
 </body>
-  </html>
+</html>
