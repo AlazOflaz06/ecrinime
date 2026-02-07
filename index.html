@@ -4,25 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ecrinim</title>
+
 <style>
   body{
     margin:0; background:#000; color:#fff; overflow:hidden;
     font-family: Arial, sans-serif;
   }
+
   .wrap{
     position:absolute; top:40%; left:50%;
-    transform:translate(-50%,-50%); text-align:center;
+    transform:translate(-50%,-50%);
+    text-align:center; z-index:2;
   }
+
   button{
     padding:10px 22px; border:none; border-radius:8px;
-    font-size:16px; cursor:pointer;
+    font-size:16px; cursor:pointer; margin:8px;
   }
   #yes{background:red; color:#fff;}
-  #no{background:#666; color:#fff; position:absolute;}
-  canvas{position:absolute; top:0; left:0;}
+  #no{
+    background:#666; color:#fff;
+    position:absolute; left:60%; top:60%;
+  }
+
+  canvas{
+    position:absolute; top:0; left:0;
+    pointer-events:none; /* KRİTİK: tıklamaları YUTMA */
+    z-index:1;
+  }
+
   .credit{
     position:fixed; bottom:14px; width:100%;
-    text-align:center; color:#777; font-size:12px;
+    text-align:center; color:#777; font-size:12px; z-index:2;
   }
 </style>
 </head>
@@ -39,19 +52,20 @@
 <div class="credit">Yapımcı: Alaz Oflaz</div>
 
 <script>
+/* CANVAS */
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
 resize(); addEventListener("resize", resize);
 
-// HAYIR kaçsın
+/* HAYIR KAÇSIN */
 const noBtn = document.getElementById("no");
-noBtn.onmouseover = ()=>{
-  noBtn.style.left = Math.random()*80+"vw";
-  noBtn.style.top  = Math.random()*80+"vh";
-};
+noBtn.addEventListener("mouseover", ()=>{
+  noBtn.style.left = Math.random()*80 + "vw";
+  noBtn.style.top  = Math.random()*80 + "vh";
+});
 
-// EMOJI PARÇACIK
+/* EMOJI PARÇACIKLARI */
 let particles=[];
 function spawnHearts(x,y){
   for(let i=0;i<6;i++){
@@ -72,10 +86,9 @@ function drawHearts(){
   particles = particles.filter(p=>p.life>0);
 }
 
-// YAZI ANİMASYONU
-let text = "SENİ SEVİYORUM\nECRİNİM";
-let chars=[];
-let started=false;
+/* YAZI ANİMASYONU */
+const text = "SENİ SEVİYORUM\nECRİNİM";
+let chars=[], idx=0, started=false;
 
 function prepareText(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -84,7 +97,7 @@ function prepareText(){
   ctx.font="bold 36px Arial";
 
   const lines = text.split("\n");
-  chars=[];
+  chars=[]; idx=0;
   lines.forEach((line,li)=>{
     const y = canvas.height/2 + (li-0.5)*44;
     let xStart = canvas.width/2 - ctx.measureText(line).width/2;
@@ -96,34 +109,31 @@ function prepareText(){
   });
 }
 
-let idx=0;
-function animate(){
+function loop(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   drawHearts();
 
   if(started && idx < chars.length){
     const c = chars[idx];
-    c.done=true;
+    c.done = true;
     spawnHearts(c.x, c.y);
-    idx+=1; // hız burası
+    idx++; // hız
   }
 
   ctx.fillStyle="#fff";
   ctx.font="bold 36px Arial";
-  chars.forEach(c=>{
-    if(c.done) ctx.fillText(c.ch, c.x, c.y);
-  });
+  chars.forEach(c=>{ if(c.done) ctx.fillText(c.ch, c.x, c.y); });
 
-  requestAnimationFrame(animate);
+  requestAnimationFrame(loop);
 }
 
-document.getElementById("yes").onclick=()=>{
+document.getElementById("yes").onclick = ()=>{
   if(started) return;
-  started=true;
+  started = true;
   prepareText();
 };
 
-animate();
+loop();
 </script>
 </body>
 </html>
