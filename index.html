@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seni Seviyorum</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: black;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  text-align: center;
+}
+
+.heart {
+  font-size: 80px;
+  margin-bottom: 20px;
+}
+
+.question {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button {
+  padding: 12px 26px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#yes {
+  background: red;
+  color: white;
+}
+
+#no {
+  background: gray;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+#no span {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.credit {
+  font-size: 14px;
+  opacity: 0.7;
+  margin-left: 10px;
+}
+
+.emoji {
+  position: absolute;
+  font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="heart">❤️</div>
+
+  <div class="question">
+    Seni üzdüğüm için özür dilerim. Barışalım mı?
+  </div>
+
+  <div class="buttons">
+    <button id="yes">EVET</button>
+    <button id="no"><span>HAYIR</span></button>
+    <div class="credit">Alaz Oflaz</div>
+  </div>
+</div>
+
+<script>
+const noText = document.querySelector("#no span");
+const yesBtn = document.getElementById("yes");
+
+noText.addEventListener("mouseover", () => {
+  const x = (Math.random() * 120) - 60;
+  const y = (Math.random() * 60) - 30;
+  noText.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+yesBtn.addEventListener("click", () => {
+  const text = "Seni Seviyorum Ecrinim";
+  let index = 0;
+
+  const interval = setInterval(() => {
+    if (index >= text.length) {
+      clearInterval(interval);
+      return;
+    }
+
+    if (text[index] !== " ") {
+      const emoji = document.createElement("div");
+      emoji.className = "emoji";
+      emoji.textContent = "💖";
+      emoji.style.left = 50 + index * 12 + "px";
+      emoji.style.top = "60%";
+      document.body.appendChild(emoji);
+    }
+
+    index++;
+  }, 150);
+});
+</script>
+
+</body>
+  </html>
